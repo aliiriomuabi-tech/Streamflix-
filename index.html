@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamFlix</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b0b0b;
+      color: #fff;
+    }
+
+    header {
+      padding: 20px;
+      background: #141414;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: #e50914;
+    }
+
+    .hero {
+      padding: 40px 20px;
+      background: linear-gradient(to right, #000, #1a1a1a);
+    }
+
+    .hero h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: #bbb;
+      max-width: 500px;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .search {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    .category h2 {
+      margin: 20px 0 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: #1c1c1c;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .card img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+    }
+
+    .card h3 {
+      margin: 10px;
+      font-size: 14px;
+    }
+
+    .card p {
+      margin: 0 10px 10px;
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    /* EPISODES VIEW */
+    .episodes {
+      display: none;
+      padding: 20px;
+    }
+
+    .back {
+      background: #e50914;
+      border: none;
+      padding: 10px 15px;
+      color: white;
+      cursor: pointer;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+
+    .episode {
+      background: #1c1c1c;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .episode:hover {
+      background: #2a2a2a;
+    }
+
+    /* PLAYER MODAL */
+    .playerModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 999;
+    }
+
+    .playerBox {
+      width: 80%;
+      max-width: 800px;
+      background: #000;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    .close {
+      margin-top: 10px;
+      background: #e50914;
+      border: none;
+      padding: 10px;
+      color: white;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  STREAMFLIX
+  <span style="font-size:12px;color:#aaa;">Séries ilimitadas</span>
+</header>
+
+<!-- HOME -->
+<div id="home">
+  <div class="hero">
+    <h1>Assiste as melhores séries</h1>
+    <p>Explora dramas, ação, suspense e muito mais num só lugar.</p>
+  </div>
+
+  <div class="container">
+    <input class="search" type="text" placeholder="Pesquisar séries..." onkeyup="searchSeries()" id="searchInput" />
+
+    <div class="category">
+      <h2>🔥 Populares</h2>
+      <div class="grid">
+
+        <div class="card" onclick="openSeries('Bel-Air')">
+          <img src="https://via.placeholder.com/300x450" />
+          <h3>Bel-Air</h3>
+          <p>Drama</p>
+        </div>
+
+        <div class="card" onclick="openSeries('Stranger Things')">
+          <img src="https://via.placeholder.com/300x450" />
+          <h3>Stranger Things</h3>
+          <p>Sci-Fi</p>
+        </div>
+
+        <div class="card" onclick="openSeries('Breaking Bad')">
+          <img src="https://via.placeholder.com/300x450" />
+          <h3>Breaking Bad</h3>
+          <p>Crime</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EPISODES -->
+<div id="episodes" class="episodes">
+  <button class="back" onclick="goBack()">⬅ Voltar</button>
+  <h2 id="seriesTitle">Série</h2>
+  <div id="episodeList"></div>
+</div>
+
+<!-- PLAYER -->
+<div id="playerModal" class="playerModal">
+  <div class="playerBox">
+    <video id="videoPlayer" controls>
+      <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+      O teu navegador não suporta vídeo.
+    </video>
+    <button class="close" onclick="closePlayer()">Fechar</button>
+  </div>
+</div>
+
+<script>
+const data = {
+  "Bel-Air": ["Episódio 1", "Episódio 2", "Episódio 3"],
+  "Stranger Things": ["S1E1", "S1E2", "S1E3"],
+  "Breaking Bad": ["Pilot", "Cat's in the Bag", "And the Bag's in the River"]
+};
+
+function openSeries(name) {
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('episodes').style.display = 'block';
+  document.getElementById('seriesTitle').innerText = name;
+
+  let list = document.getElementById('episodeList');
+  list.innerHTML = '';
+
+  data[name].forEach(ep => {
+    let div = document.createElement('div');
+    div.className = 'episode';
+    div.innerText = ep;
+    div.onclick = openPlayer;
+    list.appendChild(div);
+  });
+}
+
+function openPlayer() {
+  document.getElementById('playerModal').style.display = 'flex';
+}
+
+function closePlayer() {
+  document.getElementById('playerModal').style.display = 'none';
+}
+
+function goBack() {
+  document.getElementById('home').style.display = 'block';
+  document.getElementById('episodes').style.display = 'none';
+}
+
+function searchSeries() {
+  let input = document.getElementById('searchInput').value.toLowerCase();
+  let cards = document.querySelectorAll('.card');
+
+  cards.forEach(card => {
+    let title = card.querySelector('h3').innerText.toLowerCase();
+    card.style.display = title.includes(input) ? '' : 'none';
+  });
+}
+</script>
+
+</body>
+</html>
